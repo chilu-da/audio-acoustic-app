@@ -10,13 +10,13 @@ export class WaveformRenderer {
 
     // 色定義（テーマによって更新）
     private theme = {
-        monoColor: '#4a90d9',
-        stereoLeftColor: '#d94a4a',
-        stereoRightColor: '#d97a4a',
+        monoColor: '#A3A6A8',
+        stereoLeftColor: '#66A2DE',
+        stereoRightColor: '#66A2DE',
         gridColor: 'rgba(255, 255, 255, 0.2)',
         subGridColor: 'rgba(255, 255, 255, 0.1)',
         textColor: '#ffffff',
-        seekbarColor: '#00ffcc'
+        seekbarColor: '#FFFFFF'
     };
 
     private zoomLevel: number = 1.0;
@@ -43,19 +43,19 @@ export class WaveformRenderer {
         this.theme.textColor = style.getPropertyValue('--text-main').trim() || '#ffffff';
 
         if (isLight) {
-            this.theme.monoColor = '#2193b0';
-            this.theme.stereoLeftColor = '#e74c3c';
-            this.theme.stereoRightColor = '#e67e22';
+            this.theme.monoColor = '#747779';
+            this.theme.stereoLeftColor = '#31689C';
+            this.theme.stereoRightColor = '#31689C';
             this.theme.gridColor = 'rgba(0, 0, 0, 0.2)';
             this.theme.subGridColor = 'rgba(0, 0, 0, 0.05)';
-            this.theme.seekbarColor = '#e74c3c';
+            this.theme.seekbarColor = '#31689C';
         } else {
-            this.theme.monoColor = '#4a90d9';
-            this.theme.stereoLeftColor = '#d94a4a';
-            this.theme.stereoRightColor = '#d97a4a';
+            this.theme.monoColor = '#A3A6A8';
+            this.theme.stereoLeftColor = '#66A2DE';
+            this.theme.stereoRightColor = '#66A2DE';
             this.theme.gridColor = 'rgba(255, 255, 255, 0.2)';
             this.theme.subGridColor = 'rgba(30, 30, 30, 0.3)';
-            this.theme.seekbarColor = '#00ffcc';
+            this.theme.seekbarColor = '#FFFFFF';
         }
     }
 

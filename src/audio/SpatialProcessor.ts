@@ -8,33 +8,33 @@ export class SpatialProcessor {
     private context: AudioContext;
 
     // チャンネル分割/合成
-    private splitter: ChannelSplitterNode;
-    private merger: ChannelMergerNode;
+    private splitter!: ChannelSplitterNode;
+    private merger!: ChannelMergerNode;
 
     // ITD（左右到達時間差）
-    private leftITDDelay: DelayNode;
-    private rightITDDelay: DelayNode;
+    private leftITDDelay!: DelayNode;
+    private rightITDDelay!: DelayNode;
 
     // ILD（左右音量差）
-    private leftGain: GainNode;
-    private rightGain: GainNode;
+    private leftGain!: GainNode;
+    private rightGain!: GainNode;
 
     // Elevation（上下方向フィルタ）
-    private leftElevationFilter: BiquadFilterNode;
-    private rightElevationFilter: BiquadFilterNode;
+    private leftElevationFilter!: BiquadFilterNode;
+    private rightElevationFilter!: BiquadFilterNode;
 
     // Distance（距離制御）
-    private distanceGain: GainNode;
-    private distanceLowpass: BiquadFilterNode;
+    private distanceGain!: GainNode;
+    private distanceLowpass!: BiquadFilterNode;
 
     // 前後方向処理（位相差）
-    private leftAllpass: BiquadFilterNode;
-    private rightAllpass: BiquadFilterNode;
-    private rearHighcut: BiquadFilterNode;
+    private leftAllpass!: BiquadFilterNode;
+    private rightAllpass!: BiquadFilterNode;
+    private rearHighcut!: BiquadFilterNode;
 
     // 入出力
-    private inputGain: GainNode;
-    private outputGain: GainNode;
+    private inputGain!: GainNode;
+    private outputGain!: GainNode;
 
     private _params: SpatialParams;
 
