@@ -157,7 +157,6 @@ export class UIController {
      * イベントリスナーの初期化
      */
     private initializeEventListeners(): void {
-        this.setupToolbarInteraction();
         this.setupFileOperations();
         this.setupDragAndDrop();
         this.setupThemeSelector();
@@ -198,32 +197,6 @@ export class UIController {
         const selector = document.getElementById('theme-select') as HTMLSelectElement;
         if (selector && selector.value !== theme) {
             selector.value = theme;
-        }
-    }
-
-    /**
-     * ツールバー（ドロップダウン）の挙動設定
-     */
-    private setupToolbarInteraction(): void {
-        const menu = document.getElementById('menu-file');
-        const dropdown = menu?.querySelector('.dropdown-menu');
-        let hideTimeout: number | undefined;
-
-        if (menu && dropdown) {
-            menu.addEventListener('mouseenter', () => {
-                if (hideTimeout) clearTimeout(hideTimeout);
-                dropdown.classList.add('show');
-            });
-
-            menu.addEventListener('mouseleave', () => {
-                hideTimeout = window.setTimeout(() => {
-                    dropdown.classList.remove('show');
-                }, 350);
-            });
-
-            dropdown.addEventListener('mouseenter', () => {
-                if (hideTimeout) clearTimeout(hideTimeout);
-            });
         }
     }
 
@@ -294,7 +267,7 @@ export class UIController {
         this.isProcessing = true;
         this.setControlsLocked(true);
         this.showStatus('処理中...');
-        this.startProgressAnimation();
+        document.getElementById('waveform-container')?.setAttribute('aria-busy', 'true');
 
         if (this.audioEngine.getIsPlaying()) {
             this.audioEngine.stop();
@@ -304,47 +277,23 @@ export class UIController {
             await this.audioEngine.processAudio();
 
             this.isProcessed = true;
-            this.finishProgressAnimation();
+            document.getElementById('empty-wave')?.setAttribute('hidden', '');
             this.showStatus('処理完了');
 
         } catch (error) {
             this.showStatus(`エラー: ${error}`);
-            this.finishProgressAnimation();
+
         } finally {
+            document.getElementById('waveform-container')?.removeAttribute('aria-busy');
             this.isProcessing = false;
             this.setControlsLocked(false);
         }
     }
 
     private setControlsLocked(locked: boolean): void {
-        const btns = document.querySelectorAll('.control-btn');
-        btns.forEach(btn => {
-            if (locked) btn.classList.add('disabled');
-            else btn.classList.remove('disabled');
+        document.querySelectorAll<HTMLButtonElement>('.control-btn').forEach(button => {
+            button.disabled = locked || !this.isProcessed;
         });
-    }
-
-    private startProgressAnimation(): void {
-        const bar = document.getElementById('processing-progress');
-        if (bar) {
-            bar.style.width = '0%';
-            bar.style.transition = 'width 2s ease-in-out';
-            requestAnimationFrame(() => {
-                bar.style.width = '80%';
-            });
-        }
-    }
-
-    private finishProgressAnimation(): void {
-        const bar = document.getElementById('processing-progress');
-        if (bar) {
-            bar.style.width = '100%';
-            bar.style.transition = 'width 0.2s ease-out';
-            setTimeout(() => {
-                bar.style.width = '0%';
-                bar.style.transition = 'none';
-            }, 500);
-        }
     }
 
     /**
@@ -436,6 +385,8 @@ export class UIController {
             this.showStatus('読み込み中...');
             await this.audioEngine.loadFile(file);
 
+            this.isProcessed = false;
+            this.setControlsLocked(true);
             // 保存
             this.persistenceManager.saveAudioFile(file);
 
@@ -517,6 +468,7 @@ export class UIController {
             let val = parseFloat(input.value);
             const min = parseFloat(input.min);
             const max = parseFloat(input.max);
+            if (!Number.isFinite(val)) { input.value = slider.value; return; }
             if (val < min) val = min;
             if (val > max) val = max;
             update(val);

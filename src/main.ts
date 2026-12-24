@@ -1,9 +1,11 @@
+import { mountWorkbench } from './ui/Workbench';
 import { AudioEngine } from './audio/AudioEngine';
 import { UIController } from './ui/UIController';
 import './style.css';
 
 // アプリケーション初期化
 async function initApp() {
+  mountWorkbench();
   const audioEngine = new AudioEngine();
   await audioEngine.initialize();
 
