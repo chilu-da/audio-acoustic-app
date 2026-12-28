@@ -42,13 +42,7 @@ export class UIController {
      */
     private async restoreState(): Promise<void> {
         // 1. テーマ
-        const theme = this.persistenceManager.loadTheme();
-        if (theme) {
-            document.body.setAttribute('data-theme', theme);
-            const selector = document.getElementById('theme-select') as HTMLSelectElement;
-            if (selector) selector.value = theme;
-            this.waveformRenderer?.updateThemeColors();
-        }
+        this.setTheme('dark');
 
         // 2. パラメータ
         const params = this.persistenceManager.loadParams();
@@ -159,7 +153,7 @@ export class UIController {
     private initializeEventListeners(): void {
         this.setupFileOperations();
         this.setupDragAndDrop();
-        this.setupThemeSelector();
+
 
         this.setupPlayerControls();
 
@@ -176,19 +170,13 @@ export class UIController {
     /**
      * テーマ選択
      */
-    private setupThemeSelector(): void {
-        const selector = document.getElementById('theme-select') as HTMLSelectElement;
-        if (selector) {
-            selector.addEventListener('change', () => {
-                this.setTheme(selector.value);
-            });
-        }
-    }
+
 
     /**
      * 外部または内部指定でテーマを変更
      */
-    public setTheme(theme: string): void {
+    public setTheme(_theme: string): void {
+        const theme = 'dark';
         document.body.setAttribute('data-theme', theme);
         this.persistenceManager.saveTheme(theme);
         this.waveformRenderer?.updateThemeColors();

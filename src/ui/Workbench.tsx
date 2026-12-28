@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { FolderOpen, DownloadSimple, Play, Pause, Stop, CircleHalf, Waveform } from '@phosphor-icons/react';
+import { FolderOpen, DownloadSimple, Play, Pause, Stop, Waveform } from '@phosphor-icons/react';
 import { Button } from '../components/ui/button';
 import { DEFAULT_PARAMS as defaults, EQ_FREQUENCIES } from '../types';
 
@@ -18,7 +18,6 @@ function Workbench() {
   return <>
     <header className="top-line"><div className="frame top-inner">
       <h1><img className="mark-light" src="./mark-light.svg" width="38" height="38" alt=""/><img className="mark-dark" src="./mark-dark.svg" width="38" height="38" alt=""/>Audio Acoustic App</h1>
-      <label className="theme"><CircleHalf size={18} aria-hidden/><select id="theme-select" aria-label="テーマ" defaultValue="dark"><option value="dark">ダーク</option><option value="light">ライト</option></select></label>
     </div></header>
     <main className="frame desk">
       <section className="wave-section" aria-labelledby="wave-title">
