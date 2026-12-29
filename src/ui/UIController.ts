@@ -1,7 +1,6 @@
 import { AudioEngine } from '../audio/AudioEngine';
 import { WaveformRenderer } from '../audio/WaveformRenderer';
-import { EQ_FREQUENCIES } from '../types';
-import type { AudioParams } from '../types';
+import { connectEditor, reflectParams } from './parameterStore';
 import { PersistenceManager } from '../utils/PersistenceManager';
 
 /**
@@ -49,8 +48,8 @@ export class UIController {
         if (params) {
             // AudioEngineに適用
             this.audioEngine.setParams(params);
-            // UIに反映 (個別に設定)
-            this.reflectParamsToUI(params);
+            // 編集画面へ復元
+            reflectParams(this.audioEngine.getParams());
         }
 
         // 3. 音声ファイル
@@ -65,40 +64,6 @@ export class UIController {
         } catch (e) {
             console.error('File restore failed', e);
         }
-    }
-
-    private reflectParamsToUI(params: AudioParams): void {
-        // Spatial
-        this.updateInputUI('azimuth', params.spatial.azimuth);
-        this.updateInputUI('elevation', params.spatial.elevation);
-        this.updateInputUI('distance', params.spatial.distance);
-
-        // Compressor
-        this.updateInputUI('comp-threshold', params.compressor.threshold);
-        this.updateInputUI('comp-ratio', params.compressor.ratio);
-        this.updateInputUI('comp-attack', params.compressor.attack);
-        this.updateInputUI('comp-release', params.compressor.release);
-
-        // EQ
-        Object.entries(params.equalizer.bands).forEach(([freq, gain]) => {
-            this.updateInputUI(`eq-${freq}`, gain);
-        });
-
-        // Delay
-        this.updateInputUI('delay-left', params.delay.leftDelay);
-        this.updateInputUI('delay-right', params.delay.rightDelay);
-
-        // Reverb
-        this.updateInputUI('reverb-wet', params.reverb.wetAmount);
-        const linkCheck = document.getElementById('reverb-link-distance') as HTMLInputElement;
-        if (linkCheck) linkCheck.checked = params.reverb.linkToDistance;
-    }
-
-    private updateInputUI(baseId: string, value: number): void {
-        const slider = document.getElementById(`${baseId}-slider`) as HTMLInputElement;
-        const input = document.getElementById(`${baseId}-input`) as HTMLInputElement;
-        if (slider) slider.value = value.toString();
-        if (input) input.value = value.toString();
     }
 
     /**
@@ -154,14 +119,12 @@ export class UIController {
         this.setupFileOperations();
         this.setupDragAndDrop();
 
-
         this.setupPlayerControls();
 
-        this.setupSpatialControls();
-        this.setupCompressorControls();
-        this.setupEqualizerControls();
-        this.setupDelayControls();
-        this.setupReverbControls();
+        connectEditor((params) => {
+            this.audioEngine.setParams(params);
+            this.triggerAutoProcess();
+        });
     }
 
     /**
@@ -428,116 +391,6 @@ export class UIController {
 
         if (state === 'play') play?.classList.add('active');
         if (state === 'pause') pause?.classList.add('active');
-    }
-
-    /**
-     * スライダーと数値入力の連動
-     */
-    private setupDualInputControl(
-        baseId: string,
-        onChange: (value: number) => void
-    ): void {
-        const slider = document.getElementById(`${baseId}-slider`) as HTMLInputElement;
-        const input = document.getElementById(`${baseId}-input`) as HTMLInputElement;
-
-        if (!slider || !input) return;
-
-        const update = (val: number) => {
-            slider.value = val.toString();
-            input.value = val.toString();
-            onChange(val); // Save happens in triggerAutoProcess
-        };
-
-        slider.addEventListener('input', () => {
-            update(parseFloat(slider.value));
-        });
-
-        input.addEventListener('change', () => {
-            let val = parseFloat(input.value);
-            const min = parseFloat(input.min);
-            const max = parseFloat(input.max);
-            if (!Number.isFinite(val)) { input.value = slider.value; return; }
-            if (val < min) val = min;
-            if (val > max) val = max;
-            update(val);
-        });
-    }
-
-    // --- 各パラメータ ---
-
-    private setupSpatialControls(): void {
-        this.setupDualInputControl('azimuth', (value) => {
-            this.audioEngine.setParams({ spatial: { ...this.audioEngine.getParams().spatial, azimuth: value } });
-            this.triggerAutoProcess();
-        });
-
-        this.setupDualInputControl('elevation', (value) => {
-            this.audioEngine.setParams({ spatial: { ...this.audioEngine.getParams().spatial, elevation: value } });
-            this.triggerAutoProcess();
-        });
-
-        this.setupDualInputControl('distance', (value) => {
-            this.audioEngine.setParams({ spatial: { ...this.audioEngine.getParams().spatial, distance: value } });
-            this.triggerAutoProcess();
-        });
-    }
-
-    private setupCompressorControls(): void {
-        this.setupDualInputControl('comp-threshold', (value) => {
-            this.audioEngine.setParams({ compressor: { ...this.audioEngine.getParams().compressor, threshold: value } });
-            this.triggerAutoProcess();
-        });
-
-        this.setupDualInputControl('comp-ratio', (value) => {
-            this.audioEngine.setParams({ compressor: { ...this.audioEngine.getParams().compressor, ratio: value } });
-            this.triggerAutoProcess();
-        });
-
-        this.setupDualInputControl('comp-attack', (value) => {
-            this.audioEngine.setParams({ compressor: { ...this.audioEngine.getParams().compressor, attack: value } });
-            this.triggerAutoProcess();
-        });
-
-        this.setupDualInputControl('comp-release', (value) => {
-            this.audioEngine.setParams({ compressor: { ...this.audioEngine.getParams().compressor, release: value } });
-            this.triggerAutoProcess();
-        });
-    }
-
-    private setupEqualizerControls(): void {
-        EQ_FREQUENCIES.forEach((freq) => {
-            this.setupDualInputControl(`eq-${freq}`, (value) => {
-                const bands = { ...this.audioEngine.getParams().equalizer.bands };
-                bands[freq] = value;
-                this.audioEngine.setParams({ equalizer: { ...this.audioEngine.getParams().equalizer, bands } });
-                this.triggerAutoProcess();
-            });
-        });
-    }
-
-    private setupDelayControls(): void {
-        this.setupDualInputControl('delay-left', (value) => {
-            this.audioEngine.setParams({ delay: { ...this.audioEngine.getParams().delay, leftDelay: value } });
-            this.triggerAutoProcess();
-        });
-
-        this.setupDualInputControl('delay-right', (value) => {
-            this.audioEngine.setParams({ delay: { ...this.audioEngine.getParams().delay, rightDelay: value } });
-            this.triggerAutoProcess();
-        });
-    }
-
-    private setupReverbControls(): void {
-        const linkCheckbox = document.getElementById('reverb-link-distance') as HTMLInputElement;
-        linkCheckbox?.addEventListener('change', () => {
-            this.audioEngine.setParams({ reverb: { ...this.audioEngine.getParams().reverb, linkToDistance: linkCheckbox.checked } });
-            this.triggerAutoProcess();
-        });
-
-        this.setupDualInputControl('reverb-wet', (value) => {
-            this.audioEngine.setParams({ reverb: { ...this.audioEngine.getParams().reverb, wetAmount: value } });
-            this.triggerAutoProcess();
-        });
     }
 
     private showStatus(message: string): void {
